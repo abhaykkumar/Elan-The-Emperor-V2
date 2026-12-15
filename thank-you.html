@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Thank You | Navrang Realty</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#071a30,#0b3d32);color:#202b27;padding:24px}
+    .thanks-card{width:min(100%,620px);padding:48px 36px;border-radius:24px;background:#fff;text-align:center;box-shadow:0 25px 80px #0004}
+    .thanks-logo{width:min(220px,65%);height:70px;object-fit:contain;margin-bottom:26px}
+    .thanks-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto 22px;border-radius:50%;background:#e9f5ef;color:#16764b;font-size:40px;font-weight:700}
+    .thanks-card h1{margin:0 0 12px;color:#0b1f3a;font:700 clamp(30px,6vw,42px)/1.1 Georgia,serif}
+    .thanks-card p{color:#63716b;line-height:1.7;margin:0 auto 26px;max-width:460px}
+    .thanks-note{display:none;margin:-8px auto 22px;padding:12px 14px;border-radius:10px;background:#fff5df;color:#79551a;font-size:13px;line-height:1.55;max-width:460px}
+    .thanks-note.show{display:block}
+    .thanks-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+    .thanks-actions a{min-width:160px;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:700}
+    .thanks-call{background:#0b1f3a;color:#fff}.thanks-whatsapp{background:#eaf5ee;color:#146b42}.thanks-home{display:inline-block;margin-top:18px;color:#0b3d32;text-decoration:none;font-weight:700}
+    @media(max-width:480px){.thanks-card{padding:36px 22px}.thanks-actions{flex-direction:column}.thanks-actions a{width:100%}}
+  </style>
+</head>
+<body>
+  <main class="thanks-card">
+    <img class="thanks-logo" src="assets/logo nv.webp" alt="Navrang Realty">
+    <div class="thanks-icon" aria-hidden="true">✓</div>
+    <h1>Thank You for Your Enquiry!</h1>
+    <p id="thanks-message">Thank you for your interest in <strong>Elan The Emperor, Sector 106, Gurgaon</strong>. A Navrang Realty property advisor will get in touch with you shortly.</p>
+    <p class="thanks-note" id="thanks-note" role="status">Your WhatsApp enquiry is ready. Website-to-Google-Sheet saving is not connected yet; please configure the deployed Google Apps Script Web App URL in <strong>script.js</strong> to enable automatic lead storage.</p>
+    <div class="thanks-actions">
+      <a class="thanks-call" href="tel:+918272827226">Call Now</a>
+      <a class="thanks-whatsapp" id="thanks-whatsapp" href="https://wa.me/918272827226" target="_blank" rel="noopener noreferrer">Continue on WhatsApp</a>
+    </div>
+    <a class="thanks-home" href="index.html">← Back to Project</a>
+  </main>
+  <script>
+    (() => {
+      const url = sessionStorage.getItem("nr_whatsapp_after_submit");
+      const link = document.getElementById("thanks-whatsapp");
+      if (url && link) link.href = url;
+      const leadSaved = sessionStorage.getItem("nr_lead_saved");
+      const note = document.getElementById("thanks-note");
+      if (leadSaved === "0" && note) note.classList.add("show");
+      // Keep the WhatsApp action available on this page as a fallback if the
+      // browser blocks the automatically opened WhatsApp tab.
+      sessionStorage.removeItem("nr_open_whatsapp_on_thankyou");
+    })();
+  </script>
+</body>
+</html>
