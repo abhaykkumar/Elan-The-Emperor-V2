@@ -71,15 +71,13 @@
   function validateForm(form) {
     const name = getField(form, "name");
     const phone = getField(form, "phone").replace(/\D/g, "");
-    const email = getField(form, "email");
     const error = form.querySelector(".form-error, .luxury-form-error");
     form.querySelectorAll(".invalid").forEach((field) => field.classList.remove("invalid"));
     if (error) error.textContent = "";
 
     if (name.length < 2) return showError(form, "name", "Please enter your full name.");
     if (!/^[6-9]\d{9}$/.test(phone)) return showError(form, "phone", "Please enter a valid 10-digit Indian mobile number.");
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError(form, "email", "Please enter a valid email address.");
-    return { name, phone, email, configuration: getField(form, "configuration"), message: getField(form, "message") };
+    return { name, phone, configuration: getField(form, "configuration"), message: getField(form, "message") };
   }
 
   function showError(form, fieldName, message) {
@@ -102,7 +100,6 @@
       "My Details:",
       `Name: ${lead.name}`,
       `Phone: +91${lead.phone}`,
-      `Email: ${lead.email || "Not provided"}`,
       `Configuration: ${lead.configuration || "Not specified"}`,
       "",
       "Please share the project details, pricing, floor plans, brochure and availability.",
@@ -141,6 +138,7 @@
         sessionStorage.setItem("nr_whatsapp_after_submit", whatsappUrl);
         sessionStorage.setItem("nr_lead_submitted", "1");
         sessionStorage.setItem("nr_lead_saved", "0");
+        sessionStorage.setItem("nr_floorplans_unlocked", "1");
         trackConversion();
         if (whatsappTab && !whatsappTab.closed) {
           whatsappTab.location.href = whatsappUrl;
@@ -154,7 +152,6 @@
       const payload = {
         name: lead.name,
         phone: lead.phone,
-        email: lead.email,
         message: [lead.message, lead.configuration ? `Configuration: ${lead.configuration}` : "", `Form: ${form.id || form.className || "website enquiry"}`].filter(Boolean).join(" | "),
         ...getAttribution()
       };
@@ -178,6 +175,7 @@
       sessionStorage.setItem("nr_whatsapp_after_submit", whatsappUrl);
       sessionStorage.setItem("nr_lead_submitted", "1");
       sessionStorage.setItem("nr_lead_saved", "1");
+      sessionStorage.setItem("nr_floorplans_unlocked", "1");
       trackConversion();
 
       if (whatsappTab && !whatsappTab.closed) {
@@ -218,17 +216,26 @@
   const popupTitle = popup && popup.querySelector("#popup-title");
   const popupIntro = popup && popup.querySelector(".popup-intro");
   let lastPopupTrigger = null;
+  let visitorHasStartedForm = false;
+
+  // Once a visitor interacts with any enquiry form, never interrupt that task
+  // with the automatic timed popup. Manually opened enquiry modals still work.
+  document.querySelectorAll("[data-lead-form]").forEach((form) => {
+    ["focusin", "input", "change"].forEach((eventName) => {
+      form.addEventListener(eventName, () => { visitorHasStartedForm = true; }, { once: true });
+    });
+  });
 
   function openLeadPopup(configuration = "", trigger = null) {
     if (!popup || !popupForm) return;
     lastPopupTrigger = trigger || document.activeElement;
     const configField = popupForm.elements.namedItem("configuration");
     if (configField) configField.value = configuration;
-    if (popupTitle) popupTitle.textContent = configuration ? "Request Price Details" : "Discover Your Luxury Residence";
+    if (popupTitle) popupTitle.textContent = configuration ? "Get Elan The Emperor Price List" : "Get Elan The Emperor Price List";
     if (popupIntro) {
       popupIntro.textContent = configuration
-        ? `Please share your name and mobile number to receive the latest price and availability for ${configuration}.`
-        : "Share your details and our property advisor will help you with floor plans, pricing and availability.";
+        ? `4 & 5 BHK | Sector 106 | 25% Booking Plan — ${configuration}`
+        : "4 & 5 BHK | Sector 106 | 25% Booking Plan";
     }
     popup.classList.add("open");
     popup.setAttribute("aria-hidden", "false");
@@ -262,6 +269,14 @@
       if (event.key === "Escape" && popup.classList.contains("open")) closeLeadPopup(true);
     });
   }
+
+  // Footer call action: open the thank-you page and let the native tel: link
+  // launch the visitor's phone dialer/calling app from the same user gesture.
+  document.querySelectorAll("[data-footer-call]").forEach((footerCallLink) => {
+    footerCallLink.addEventListener("click", () => {
+      window.open(THANK_YOU_URL, "_blank");
+    });
+  });
 
   // Gallery lightbox with keyboard and swipe navigation.
   const galleryCards = [...document.querySelectorAll(".gallery-card")];
@@ -316,7 +331,17 @@
       planLightbox.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
     };
+    const floorPlansUnlocked = () => sessionStorage.getItem("nr_floorplans_unlocked") === "1";
+    const syncFloorPlanAccess = () => {
+      document.body.classList.toggle("floor-plans-locked", !floorPlansUnlocked());
+    };
+    syncFloorPlanAccess();
+
     document.querySelectorAll(".floor-plan-image").forEach((button) => button.addEventListener("click", () => {
+      if (!floorPlansUnlocked()) {
+        openLeadPopup(`Unlock ${button.dataset.title} Floor Plan`, button);
+        return;
+      }
       planImage.src = button.dataset.plan;
       planImage.alt = button.querySelector("img").alt;
       planCaption.textContent = button.dataset.title;
@@ -370,7 +395,9 @@
   // The modal remains manually available from Check Price / brochure buttons.
   if (popup && !sessionStorage.getItem("nr_popup_dismissed") && !sessionStorage.getItem("nr_lead_submitted")) {
     window.setTimeout(() => {
-      if (!sessionStorage.getItem("nr_popup_dismissed") && !sessionStorage.getItem("nr_lead_submitted")) {
+      const activeElement = document.activeElement;
+      const visitorIsFillingForm = Boolean(activeElement && activeElement.closest && activeElement.closest("[data-lead-form]"));
+      if (!visitorHasStartedForm && !visitorIsFillingForm && !sessionStorage.getItem("nr_popup_dismissed") && !sessionStorage.getItem("nr_lead_submitted")) {
         openLeadPopup("", null);
       }
     }, 15000);
