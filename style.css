@@ -3702,15 +3702,16 @@ img, video, iframe { max-width: 100%; }
   }
   .floating-call-button svg { width: 24px; height: 24px; }
 }
-/* HIDE ALL CALL LINKS ON MOBILE */
-@media screen and (max-width: 900px) {
-  a[href^="tel:"],
-  .mobile-call-button,
-  .floating-call-button,
-  .hero-call-link,
-  .footer-call-action,
-  .main-nav > a.phone-button {
+
+/* HIDE ALL PHONE NUMBERS AND CALL BUTTONS ON EVERY DEVICE */
+
+a[href^="tel:"],
+.mobile-call-button,
+.floating-call-button,
+.hero-call-link,
+.footer-call-action,
+.main-nav > a.phone-button {
     display: none !important;
     visibility: hidden !important;
-  }
 }
+
