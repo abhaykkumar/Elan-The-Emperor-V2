@@ -3702,3 +3702,33 @@ img, video, iframe { max-width: 100%; }
   }
   .floating-call-button svg { width: 24px; height: 24px; }
 }
+/* ==========================================
+   HIDE ALL MOBILE CALL BUTTONS
+   ELAN THE EMPEROR V2
+========================================== */
+
+@media screen and (max-width: 900px) {
+
+  /* Hide mobile header calling icon */
+  .mobile-call-button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Hide navbar phone number */
+  .main-nav > a.phone-button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Hide floating call button */
+  .floating-call-button {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+}
+
+/* ==========================================
+   END MOBILE CALL BUTTON HIDE
+========================================== */
