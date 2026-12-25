@@ -437,14 +437,13 @@
     });
   }
 
-  // FOOTER CALL ACTION
-  document.querySelectorAll("[data-footer-call]").forEach(
-    (footerCallLink) => {
-      footerCallLink.addEventListener("click", () => {
-        window.open(THANK_YOU_URL, "_blank");
-      });
-    }
-  );
+  // CALL ACTION: open the Thank You page in a new tab and allow the
+  // native tel: link to continue opening the visitor's phone dialer.
+  document.querySelectorAll('a[href^="tel:"]').forEach((callLink) => {
+    callLink.addEventListener("click", () => {
+      window.open(THANK_YOU_URL, "_blank", "noopener");
+    });
+  });
 
   // GALLERY LIGHTBOX
   const galleryCards = [

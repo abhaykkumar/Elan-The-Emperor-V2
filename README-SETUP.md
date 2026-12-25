@@ -83,3 +83,10 @@ The Apps Script endpoint, Google Ads conversion ID, and conversion label remain 
 
 ## Google Sheets deployment steps
 See `google-apps-script/README-DEPLOY.md` for deployment and live-test instructions. The Apps Script code is included, but the deployment-specific `/exec` URL must be supplied and configured in `script.js` before Google Sheets lead storage can work.
+
+- Reworked the header to use one universal clickable phone icon on desktop, laptop, tablet and mobile. Laptop/tablet navigation collapses to a menu to keep the call action visible.
+
+- Footer contact section now displays three coordinated cards: clickable Call Now, project location, and email. The phone number itself is not displayed; the call action remains active.
+- Removed the requested footer Note paragraph about independently verifying project information.
+
+- Resized the FAQ-side Elan Advantage card to a compact layout aligned with the FAQ accordion height and width; typography, icons, spacing, pagination and brochure CTA scaled down while retaining the two-page interaction.
