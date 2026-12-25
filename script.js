@@ -194,7 +194,7 @@
   }
 
   // SUBMIT LEAD TO GOOGLE SHEET + WHATSAPP
-  async function submitLead(form, lead, whatsappTab) {
+  async function submitLead(form, lead) {
     const submitButton = form.querySelector(
       'button[type="submit"]'
     );
@@ -275,21 +275,13 @@
 
       trackConversion();
 
-      if (whatsappTab && !whatsappTab.closed) {
-        whatsappTab.location.href = whatsappUrl;
-      } else {
-        sessionStorage.setItem(
-          "nr_open_whatsapp_on_thankyou",
-          "1"
-        );
-      }
-
-      window.location.assign(THANK_YOU_URL);
+      // Do not open an empty tab while the network request is pending.
+      // Mobile browsers show that tab as a blank white screen and may
+      // interrupt the form flow. The thank-you page provides a clear,
+      // user-initiated WhatsApp button instead.
+      window.location.replace(THANK_YOU_URL);
 
     } catch (error) {
-      if (whatsappTab && !whatsappTab.closed) {
-        whatsappTab.close();
-      }
 
       const errorNode = form.querySelector(
         ".form-error, .luxury-form-error"
@@ -319,10 +311,7 @@
       const lead = validateForm(form);
       if (!lead) return;
 
-      // Open WhatsApp tab from the user's submit action
-      const whatsappTab = window.open("about:blank", "_blank");
-
-      submitLead(form, lead, whatsappTab);
+      submitLead(form, lead);
     });
   });
 
